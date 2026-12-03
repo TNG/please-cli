@@ -23,7 +23,7 @@ pkgver() {
     _tag=$(git tag --sort=v:refname | tail -n1)
     printf '%s.r%s.g%s' "${_tag#v}" "$(git rev-list "$_tag"..HEAD --count)" "$(git rev-parse --short HEAD)"
   else
-    printf "$VERSION"
+    printf '%s' "$VERSION"
   fi
 }
 

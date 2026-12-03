@@ -162,7 +162,7 @@ jobs:
               set -e
               # Used by PKGBUILD internally
               export TAG="${{ github.ref }}"
-              export VERSION=$(echo "${TAG}" | sed 's/^refs\/tags\/v//')
+              export VERSION=$(echo "${TAG}" | sed "s#^refs/tags/v##")
 
               mkdir -p ~/.ssh
               echo "${{ secrets.AUR_SSH_KEY }}" > ~/.ssh/aur
@@ -174,16 +174,16 @@ jobs:
 
               git clone ssh://aur@aur.archlinux.org/please-cli.git aur
 
-              cp PKGBUILD aur/
+              cp PKGBUILD please-cli.install aur/
               cd aur/
               # Install any needed dependencies and create the package
               makepkg -s --noconfirm
               # Needs to be run after makepkg
               makepkg --printsrcinfo > .SRCINFO
 
-              git config user.name "info@tngtech.com"
-              git config user.email "TNG Technology Consulting"
-              git add PKGBUILD .SRCINFO
+              git config user.name "TNG Technology Consulting"
+              git config user.email "info@tngtech.com"
+              git add PKGBUILD .SRCINFO please-cli.install
               git commit -m "release $VERSION"
               git push origin master
           '
@@ -191,5 +191,6 @@ jobs:
       - name: Upload built package
         uses: actions/upload-artifact@v4
         with:
-          name: please-cli arch package ${{ github.ref }}
-          path: please-cli/please-cli-*.pkg.tar
+          name: please-cli arch package ${{ github.ref_name }}
+          path: aur/please-cli-*.pkg.tar.*
+          if-no-files-found: error
